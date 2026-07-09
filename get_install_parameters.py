@@ -47,6 +47,9 @@ if __name__ == '__main__':
                         help="Obtained FIDO Alliance certification level")
     parser.add_argument('--attestation-private-key',
                         help="Base64-encoded RAW (32 byte) private key for attestation certificate. Implies --enable-attestation")
+    parser.add_argument('--no-wrap', action='store_true',
+                        help='Do not wrap parameters with the tag C9, for instance to provide the parameters to JCardEngine for '
+                             'virtual testing')
 
     args = parser.parse_args()
 
@@ -116,4 +119,6 @@ if __name__ == '__main__':
         install_param_bytes += [option_number] + bytes_for_option
 
     install_param_bytes = [0xA0 + num_options_set] + install_param_bytes
+    if not args.no_wrap:
+        install_param_bytes = [0xC9, len(install_param_bytes), *install_param_bytes]
     print(bytes(install_param_bytes).hex())
